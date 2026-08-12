@@ -3,42 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>股票投资工作流记录工具</title>
+<title>投资工作流记录工具‑多记录版</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;padding:0;}
-body{background:#f5f7fa;padding:12px;font-size:15px;color:#222;max-width:720px;margin:0 auto;}
+body{background:#f5f7fa;font-size:15px;color:#222;}
+.wrap{max-width:720px;margin:0 auto;padding:12px;}
 h1{font-size:18px;margin:8px 0 12px;}
 h2{font-size:16px;margin:18px 0 8px;color:#1f4e96;border-left:4px solid #2b65d9;padding-left:8px;}
+h3{font-size:15px;margin:12px 0 4px;}
 .section{background:#fff;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #e5e7eb;}
 textarea{width:100%;min-height:90px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:#fff;}
-input[type="text"],select{width:100%;padding:10px;font-size:15px;border:1px solid #d1d5db;border-radius:8px;margin:4px 0 10px 0;background:#fff;}
+input[type="text"],input[type="date"],select{width:100%;padding:10px;font-size:15px;border:1px solid #d1d5db;border-radius:8px;margin:4px 0 10px 0;background:#fff;}
 .btns{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;}
-button{padding:10px 14px;border:none;border-radius:8px;background:#2b65d9;color:#fff;font-size:15px;flex:1;min-width:110px;}
+button{padding:10px 14px;border:none;border-radius:8px;background:#2b65d9;color:#fff;font-size:14px;flex:1;min-width:100px;}
 button.secondary{background:#6b7280;}
 button.warning{background:#dc2626;}
+button.success{background:#28a745;}
 .tip{background:#fff3cd;padding:10px;border-radius:8px;font-size:13px;margin:8px 0;line-height:1.5;color:#856404;}
 label{display:block;margin-top:8px;margin-bottom:4px;font-weight:500;}
 small{font-size:12px;color:#666;}
+.tab-bar{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.tab-bar button{flex:none;padding:8px 10px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.history-list{max-height:220px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:8px;margin:8px 0;}
+.history-item{padding:6px 4px;border-bottom:1px solid #eee;cursor:pointer;}
+.history-item:active{background:#eef2ff;}
 </style>
 </head>
 <body>
-<h1>投资工作流记录工具（网页版）</h1>
-<div class="tip">⚠️仅本地记录工具，不构成投资建议。数据仅在本机，记得导出备份。</div>
+<div class="wrap">
+<h1>投资工作流记录工具（多记录存档版）</h1>
+<div class="tip">⚠️仅本地记录，不构成投资建议；数据保存在浏览器本地，定期导出全部备份！</div>
 <div class="btns">
-<button onclick="clearAllForm()" class="warning">清空表单</button>
-<button onclick="exportData()">导出备份文件</button>
-<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
-<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<button onclick="saveCurrent()">💾保存当前记录</button>
+<button onclick="exportAll()">📤导出全部备份</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">📥导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
+<button class="warning" onclick="newBlankRecord()">🆕新建空白</button>
 </div>
 
-<div class="section">
-<h2>一、盘前交易计划</h2>
-<label>日期</label>
-<input type="text" id="pre_date" placeholder="2026‑08‑12">
-<label>仓位上限(成)</label>
-<input type="text" id="pre_maxpos" placeholder="例如4">
+<div class="tab-bar">
+<button onclick="switchTab('dailyTab')">📅每日工作流</button>
+<button onclick="switchTab('weekTab')">📆每周复盘</button>
+<button onclick="switchTab('monthTab')">🗓️月度复盘</button>
+<button onclick="switchTab('quarterTab')">📈季度复盘</button>
+</div>
 
-<h3 style="margin:12px 0 4px;font-size:15px;">🔹外围环境检测</h3>
+<!-- ========== 每日工作流面板 ========== -->
+<div id="dailyTab" class="panel active">
+<div class="section">
+<label>选择日期</label>
+<input type="date" id="daily_date">
+<div id="dailyHistoryBox">
+<div>历史每日记录（点击载入）：</div>
+<div class="history-list" id="dailyHistoryList"></div>
+</div>
+
+<h3>🔹外围环境检测</h3>
 <label>美股收盘</label>
 <input id="pre_us" placeholder="涨跌概况">
 <label>富时A50夜间</label>
@@ -56,7 +78,7 @@ small{font-size:12px;color:#666;}
 <option value="极端风险">极端风险</option>
 </select>
 
-<h3 style="margin:12px 0 4px;font-size:15px;">🔹A股大盘环境</h3>
+<h3>🔹A股大盘环境</h3>
 <label>指数形态高低点</label>
 <input id="pre_idxshape">
 <label>成交额对比5日均量</label>
@@ -84,7 +106,7 @@ small{font-size:12px;color:#666;}
 <option value="极端恐慌">极端恐慌</option>
 </select>
 
-<h3 style="margin:12px 0 4px;font-size:15px;">🔹操作约束</h3>
+<h3>🔹操作约束</h3>
 <label>操作行为</label>
 <select id="pre_action">
 <option value="">请选择</option>
@@ -96,7 +118,7 @@ small{font-size:12px;color:#666;}
 <label>选股倾向</label>
 <input id="pre_stockbias" placeholder="主线题材/业绩防御/回避高位题材">
 
-<h3 style="margin:12px 0 4px;font-size:15px;">公告 & 政策筛查</h3>
+<h3>公告 & 政策筛查</h3>
 <label>持仓自选公告检查</label>
 <textarea id="pre_notice"></textarea>
 <label>政策检查</label>
@@ -114,12 +136,8 @@ small{font-size:12px;color:#666;}
 <option value="谨慎">谨慎</option>
 <option value="空仓观望">空仓观望</option>
 </select>
-</div>
 
-<div class="section">
-<h2>二、盘后复盘</h2>
-<label>复盘日期</label>
-<input id="post_date">
+<h3>盘后复盘</h3>
 <label>今日市场客观数据</label>
 <textarea id="post_marketdata"></textarea>
 <label>今日操作记录</label>
@@ -133,30 +151,17 @@ small{font-size:12px;color:#666;}
 <label>明日提醒</label>
 <textarea id="post_tomorrow"></textarea>
 </div>
-
-<div class="section">
-<h2>三、单笔交易日志</h2>
-<label>交易日期</label>
-<input id="trade_date">
-<label>标的</label>
-<input id="trade_code">
-<label>买卖价格</label>
-<input id="trade_price">
-<label>仓位占比</label>
-<input id="trade_pos">
-<label>买入核心逻辑</label>
-<textarea id="trade_logic"></textarea>
-<label>止损规划</label>
-<textarea id="trade_stoploss"></textarea>
-<label>最终盈亏</label>
-<input id="trade_pnl">
-<label>交易总结</label>
-<textarea id="trade_summary"></textarea>
 </div>
 
+<!-- ========== 每周复盘面板 ========== -->
+<div id="weekTab" class="panel">
 <div class="section">
-<h2>四、周/月/季复盘</h2>
-<label>本周周期</label>
+<label>周标识（例如 2026‑W32）</label>
+<input id="week_id">
+<div>历史周记录（点击载入）：</div>
+<div class="history-list" id="weekHistoryList"></div>
+
+<label>本周周期描述</label>
 <input id="week_range">
 <label>本周市场总结</label>
 <textarea id="week_market"></textarea>
@@ -170,6 +175,16 @@ small{font-size:12px;color:#666;}
 <textarea id="week_notice"></textarea>
 <label>下周规划</label>
 <textarea id="week_next"></textarea>
+</div>
+</div>
+
+<!-- ========== 月度复盘面板 ========== -->
+<div id="monthTab" class="panel">
+<div class="section">
+<label>月份标识（例如 2026‑08）</label>
+<input id="month_id">
+<div>历史月记录（点击载入）：</div>
+<div class="history-list" id="monthHistoryList"></div>
 
 <label>本月月份</label>
 <input id="mon_range">
@@ -183,6 +198,16 @@ small{font-size:12px;color:#666;}
 <textarea id="mon_risk"></textarea>
 <label>下月改进</label>
 <textarea id="mon_next"></textarea>
+</div>
+</div>
+
+<!-- ========== 季度复盘面板 ========== -->
+<div id="quarterTab" class="panel">
+<div class="section">
+<label>季度标识（例如 2026‑Q3）</label>
+<input id="q_id">
+<div>历史季度记录（点击载入）：</div>
+<div class="history-list" id="quarterHistoryList"></div>
 
 <label>季度周期</label>
 <input id="q_range">
@@ -197,6 +222,7 @@ small{font-size:12px;color:#666;}
 <label>下季度规划</label>
 <textarea id="q_next"></textarea>
 </div>
+</div>
 
 <div class="section">
 <h2>风控底线备忘录</h2>
@@ -207,121 +233,343 @@ small{font-size:12px;color:#666;}
 4.小道消息短视频不作为决策；外围只做情绪参考。
 </div>
 </div>
+</div>
 
 <script>
-function getAllFormData(){
-  const data={
-    pre_date:document.getElementById('pre_date').value,
-    pre_maxpos:document.getElementById('pre_maxpos').value,
-    pre_us:document.getElementById('pre_us').value,
-    pre_a50:document.getElementById('pre_a50').value,
-    pre_cnh:document.getElementById('pre_cnh').value,
-    pre_bond:document.getElementById('pre_bond').value,
-    pre_outside:document.getElementById('pre_outside').value,
-    pre_idxshape:document.getElementById('pre_idxshape').value,
-    pre_vol:document.getElementById('pre_vol').value,
-    pre_mood:document.getElementById('pre_mood').value,
-    pre_north:document.getElementById('pre_north').value,
-    pre_market:document.getElementById('pre_market').value,
-    pre_action:document.getElementById('pre_action').value,
-    pre_stockbias:document.getElementById('pre_stockbias').value,
-    pre_notice:document.getElementById('pre_notice').value,
-    pre_policy:document.getElementById('pre_policy').value,
-    pre_holdplan:document.getElementById('pre_holdplan').value,
-    pre_buyplan:document.getElementById('pre_buyplan').value,
-    pre_strategy:document.getElementById('pre_strategy').value,
+// 本地存储key
+const STORAGE_KEY = "stock_workflow_db";
 
-    post_date:document.getElementById('post_date').value,
-    post_marketdata:document.getElementById('post_marketdata').value,
-    post_operate:document.getElementById('post_operate').value,
-    post_review:document.getElementById('post_review').value,
-    post_holdcheck:document.getElementById('post_holdcheck').value,
-    post_newinfo:document.getElementById('post_newinfo').value,
-    post_tomorrow:document.getElementById('post_tomorrow').value,
-
-    trade_date:document.getElementById('trade_date').value,
-    trade_code:document.getElementById('trade_code').value,
-    trade_price:document.getElementById('trade_price').value,
-    trade_pos:document.getElementById('trade_pos').value,
-    trade_logic:document.getElementById('trade_logic').value,
-    trade_stoploss:document.getElementById('trade_stoploss').value,
-    trade_pnl:document.getElementById('trade_pnl').value,
-    trade_summary:document.getElementById('trade_summary').value,
-
-    week_range:document.getElementById('week_range').value,
-    week_market:document.getElementById('week_market').value,
-    week_account:document.getElementById('week_account').value,
-    week_behavior:document.getElementById('week_behavior').value,
-    week_pool:document.getElementById('week_pool').value,
-    week_notice:document.getElementById('week_notice').value,
-    week_next:document.getElementById('week_next').value,
-
-    mon_range:document.getElementById('mon_range').value,
-    mon_account:document.getElementById('mon_account').value,
-    mon_style:document.getElementById('mon_style').value,
-    mon_mistake:document.getElementById('mon_mistake').value,
-    mon_risk:document.getElementById('mon_risk').value,
-    mon_next:document.getElementById('mon_next').value,
-
-    q_range:document.getElementById('q_range').value,
-    q_market:document.getElementById('q_market').value,
-    q_system:document.getElementById('q_system').value,
-    q_circle:document.getElementById('q_circle').value,
-    q_badhabit:document.getElementById('q_badhabit').value,
-    q_next:document.getElementById('q_next').value
-  };
-  return data;
-}
-
-function fillFormData(d){
-  for(let k in d){
-    const el=document.getElementById(k);
-    if(el) el.value=d[k];
-  }
-}
-
-function clearAllForm(){
-  const inputs=document.querySelectorAll('input,textarea,select');
-  inputs.forEach(x=>x.value='');
-}
-
-function exportData(){
-  const data=getAllFormData();
-  const text=JSON.stringify(data,null,2);
-  const now=new Date().toISOString().slice(0,10);
-  //微信浏览器兼容方案：复制文本，提示用户保存
-  if(/MicroMessenger/i.test(navigator.userAgent)){
-    navigator.clipboard.writeText(text).then(()=>{
-      alert('✅内容已经复制到剪贴板！\n请把文本粘贴到备忘录/记事本，保存为 stock_record_'+now+'.json');
-    }).catch(()=>{
-      alert('复制失败，请长按复制下面全部文本保存：\n'+text);
-    })
-    return;
-  }
-  const blob=new Blob([text],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`stock_record_${now}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-function importData(evt){
-  const file=evt.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    try{
-      const obj=JSON.parse(e.target.result);
-      fillFormData(obj);
-      alert("✅导入完成");
-    }catch(err){
-      alert("❌导入失败，文件格式错误");
+// 初始化数据库结构
+function getDB(){
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+        return { daily:[], week:[], month:[], quarter:[] };
     }
-  };
-  reader.readAsText(file);
-  evt.target.value='';
+    return JSON.parse(raw);
+}
+function saveDB(db){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+// 切换Tab
+function switchTab(tabId){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    renderAllHistory();
+}
+
+// 清空当前表单
+function clearDailyForm(){
+    document.getElementById('daily_date').value = '';
+    document.getElementById('pre_us').value='';
+    document.getElementById('pre_a50').value='';
+    document.getElementById('pre_cnh').value='';
+    document.getElementById('pre_bond').value='';
+    document.getElementById('pre_outside').value='';
+    document.getElementById('pre_idxshape').value='';
+    document.getElementById('pre_vol').value='';
+    document.getElementById('pre_mood').value='';
+    document.getElementById('pre_north').value='';
+    document.getElementById('pre_market').value='';
+    document.getElementById('pre_action').value='';
+    document.getElementById('pre_stockbias').value='';
+    document.getElementById('pre_notice').value='';
+    document.getElementById('pre_policy').value='';
+    document.getElementById('pre_holdplan').value='';
+    document.getElementById('pre_buyplan').value='';
+    document.getElementById('pre_strategy').value='';
+    document.getElementById('post_marketdata').value='';
+    document.getElementById('post_operate').value='';
+    document.getElementById('post_review').value='';
+    document.getElementById('post_holdcheck').value='';
+    document.getElementById('post_newinfo').value='';
+    document.getElementById('post_tomorrow').value='';
+}
+function clearWeekForm(){
+    document.getElementById('week_id').value='';
+    document.getElementById('week_range').value='';
+    document.getElementById('week_market').value='';
+    document.getElementById('week_account').value='';
+    document.getElementById('week_behavior').value='';
+    document.getElementById('week_pool').value='';
+    document.getElementById('week_notice').value='';
+    document.getElementById('week_next').value='';
+}
+function clearMonthForm(){
+    document.getElementById('month_id').value='';
+    document.getElementById('mon_range').value='';
+    document.getElementById('mon_account').value='';
+    document.getElementById('mon_style').value='';
+    document.getElementById('mon_mistake').value='';
+    document.getElementById('mon_risk').value='';
+    document.getElementById('mon_next').value='';
+}
+function clearQuarterForm(){
+    document.getElementById('q_id').value='';
+    document.getElementById('q_range').value='';
+    document.getElementById('q_market').value='';
+    document.getElementById('q_system').value='';
+    document.getElementById('q_circle').value='';
+    document.getElementById('q_badhabit').value='';
+    document.getElementById('q_next').value='';
+}
+function newBlankRecord(){
+    clearDailyForm(); clearWeekForm(); clearMonthForm(); clearQuarterForm();
+}
+
+// 收集/填充 每日记录
+function collectDaily(){
+    return {
+        id: document.getElementById('daily_date').value,
+        date: document.getElementById('daily_date').value,
+        pre_us:document.getElementById('pre_us').value,
+        pre_a50:document.getElementById('pre_a50').value,
+        pre_cnh:document.getElementById('pre_cnh').value,
+        pre_bond:document.getElementById('pre_bond').value,
+        pre_outside:document.getElementById('pre_outside').value,
+        pre_idxshape:document.getElementById('pre_idxshape').value,
+        pre_vol:document.getElementById('pre_vol').value,
+        pre_mood:document.getElementById('pre_mood').value,
+        pre_north:document.getElementById('pre_north').value,
+        pre_market:document.getElementById('pre_market').value,
+        pre_action:document.getElementById('pre_action').value,
+        pre_stockbias:document.getElementById('pre_stockbias').value,
+        pre_notice:document.getElementById('pre_notice').value,
+        pre_policy:document.getElementById('pre_policy').value,
+        pre_holdplan:document.getElementById('pre_holdplan').value,
+        pre_buyplan:document.getElementById('pre_buyplan').value,
+        pre_strategy:document.getElementById('pre_strategy').value,
+        post_marketdata:document.getElementById('post_marketdata').value,
+        post_operate:document.getElementById('post_operate').value,
+        post_review:document.getElementById('post_review').value,
+        post_holdcheck:document.getElementById('post_holdcheck').value,
+        post_newinfo:document.getElementById('post_newinfo').value,
+        post_tomorrow:document.getElementById('post_tomorrow').value
+    }
+}
+function fillDaily(d){
+    document.getElementById('daily_date').value = d.date||'';
+    document.getElementById('pre_us').value=d.pre_us||'';
+    document.getElementById('pre_a50').value=d.pre_a50||'';
+    document.getElementById('pre_cnh').value=d.pre_cnh||'';
+    document.getElementById('pre_bond').value=d.pre_bond||'';
+    document.getElementById('pre_outside').value=d.pre_outside||'';
+    document.getElementById('pre_idxshape').value=d.pre_idxshape||'';
+    document.getElementById('pre_vol').value=d.pre_vol||'';
+    document.getElementById('pre_mood').value=d.pre_mood||'';
+    document.getElementById('pre_north').value=d.pre_north||'';
+    document.getElementById('pre_market').value=d.pre_market||'';
+    document.getElementById('pre_action').value=d.pre_action||'';
+    document.getElementById('pre_stockbias').value=d.pre_stockbias||'';
+    document.getElementById('pre_notice').value=d.pre_notice||'';
+    document.getElementById('pre_policy').value=d.pre_policy||'';
+    document.getElementById('pre_holdplan').value=d.pre_holdplan||'';
+    document.getElementById('pre_buyplan').value=d.pre_buyplan||'';
+    document.getElementById('pre_strategy').value=d.pre_strategy||'';
+    document.getElementById('post_marketdata').value=d.post_marketdata||'';
+    document.getElementById('post_operate').value=d.post_operate||'';
+    document.getElementById('post_review').value=d.post_review||'';
+    document.getElementById('post_holdcheck').value=d.post_holdcheck||'';
+    document.getElementById('post_newinfo').value=d.post_newinfo||'';
+    document.getElementById('post_tomorrow').value=d.post_tomorrow||'';
+}
+
+// 收集周
+function collectWeek(){
+    return {
+        id:document.getElementById('week_id').value,
+        week_id:document.getElementById('week_id').value,
+        week_range:document.getElementById('week_range').value,
+        week_market:document.getElementById('week_market').value,
+        week_account:document.getElementById('week_account').value,
+        week_behavior:document.getElementById('week_behavior').value,
+        week_pool:document.getElementById('week_pool').value,
+        week_notice:document.getElementById('week_notice').value,
+        week_next:document.getElementById('week_next').value
+    }
+}
+function fillWeek(d){
+    document.getElementById('week_id').value=d.week_id||'';
+    document.getElementById('week_range').value=d.week_range||'';
+    document.getElementById('week_market').value=d.week_market||'';
+    document.getElementById('week_account').value=d.week_account||'';
+    document.getElementById('week_behavior').value=d.week_behavior||'';
+    document.getElementById('week_pool').value=d.week_pool||'';
+    document.getElementById('week_notice').value=d.week_notice||'';
+    document.getElementById('week_next').value=d.week_next||'';
+}
+
+//收集月
+function collectMonth(){
+    return {
+        id:document.getElementById('month_id').value,
+        month_id:document.getElementById('month_id').value,
+        mon_range:document.getElementById('mon_range').value,
+        mon_account:document.getElementById('mon_account').value,
+        mon_style:document.getElementById('mon_style').value,
+        mon_mistake:document.getElementById('mon_mistake').value,
+        mon_risk:document.getElementById('mon_risk').value,
+        mon_next:document.getElementById('mon_next').value
+    }
+}
+function fillMonth(d){
+    document.getElementById('month_id').value=d.month_id||'';
+    document.getElementById('mon_range').value=d.mon_range||'';
+    document.getElementById('mon_account').value=d.mon_account||'';
+    document.getElementById('mon_style').value=d.mon_style||'';
+    document.getElementById('mon_mistake').value=d.mon_mistake||'';
+    document.getElementById('mon_risk').value=d.mon_risk||'';
+    document.getElementById('mon_next').value=d.mon_next||'';
+}
+
+//收集季度
+function collectQuarter(){
+    return {
+        id:document.getElementById('q_id').value,
+        q_id:document.getElementById('q_id').value,
+        q_range:document.getElementById('q_range').value,
+        q_market:document.getElementById('q_market').value,
+        q_system:document.getElementById('q_system').value,
+        q_circle:document.getElementById('q_circle').value,
+        q_badhabit:document.getElementById('q_badhabit').value,
+        q_next:document.getElementById('q_next').value
+    }
+}
+function fillQuarter(d){
+    document.getElementById('q_id').value=d.q_id||'';
+    document.getElementById('q_range').value=d.q_range||'';
+    document.getElementById('q_market').value=d.q_market||'';
+    document.getElementById('q_system').value=d.q_system||'';
+    document.getElementById('q_circle').value=d.q_circle||'';
+    document.getElementById('q_badhabit').value=d.q_badhabit||'';
+    document.getElementById('q_next').value=d.q_next||'';
+}
+
+//保存当前面板的记录
+function saveCurrent(){
+    const db = getDB();
+    const active = document.querySelector('.panel.active');
+    if(active.id === 'dailyTab'){
+        const rec = collectDaily();
+        if(!rec.id){ alert('请先选择日期！'); return; }
+        //覆盖同id
+        let idx = db.daily.findIndex(x=>x.id === rec.id);
+        if(idx>=0) db.daily[idx]=rec;
+        else db.daily.push(rec);
+        saveDB(db);
+        alert("✅每日记录已保存");
+    }else if(active.id === 'weekTab'){
+        const rec = collectWeek();
+        if(!rec.id){alert('填写周标识，例如2026‑W32');return;}
+        let idx = db.week.findIndex(x=>x.id === rec.id);
+        if(idx>=0) db.week[idx]=rec; else db.week.push(rec);
+        saveDB(db); alert("✅周记录已保存");
+    }else if(active.id === 'monthTab'){
+        const rec = collectMonth();
+        if(!rec.id){alert('填写月份标识，例如2026‑08');return;}
+        let idx = db.month.findIndex(x=>x.id === rec.id);
+        if(idx>=0) db.month[idx]=rec; else db.month.push(rec);
+        saveDB(db); alert("✅月记录已保存");
+    }else if(active.id === 'quarterTab'){
+        const rec = collectQuarter();
+        if(!rec.id){alert('填写季度标识，例如2026‑Q3');return;}
+        let idx = db.quarter.findIndex(x=>x.id === rec.id);
+        if(idx>=0) db.quarter[idx]=rec; else db.quarter.push(rec);
+        saveDB(db); alert("✅季度记录已保存");
+    }
+    renderAllHistory();
+}
+
+//渲染历史列表
+function renderAllHistory(){
+    const db = getDB();
+    //每日
+    const dl = document.getElementById('dailyHistoryList');
+    dl.innerHTML = '';
+    db.daily.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.textContent = r.id;
+        div.onclick=()=>{ clearDailyForm(); fillDaily(r); };
+        dl.appendChild(div);
+    });
+    //周
+    const wl = document.getElementById('weekHistoryList');
+    wl.innerHTML='';
+    db.week.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
+        const div = document.createElement('div');
+        div.className='history-item';
+        div.textContent=r.id;
+        div.onclick=()=>{clearWeekForm();fillWeek(r);};
+        wl.appendChild(div);
+    });
+    //月
+    const ml = document.getElementById('monthHistoryList');
+    ml.innerHTML='';
+    db.month.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
+        const div = document.createElement('div');
+        div.className='history-item';
+        div.textContent=r.id;
+        div.onclick=()=>{clearMonthForm();fillMonth(r);};
+        ml.appendChild(div);
+    });
+    //季度
+    const ql = document.getElementById('quarterHistoryList');
+    ql.innerHTML='';
+    db.quarter.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
+        const div = document.createElement('div');
+        div.className='history-item';
+        div.textContent=r.id;
+        div.onclick=()=>{clearQuarterForm();fillQuarter(r);};
+        ql.appendChild(div);
+    });
+}
+
+//导出全部
+function exportAll(){
+    const db = getDB();
+    const text = JSON.stringify(db,null,2);
+    const now = new Date().toISOString().slice(0,10);
+    if(/MicroMessenger/i.test(navigator.userAgent)){
+        navigator.clipboard.writeText(text).then(()=>{
+            alert('✅全部数据库已复制剪贴板！粘贴到备忘录保存为备份文件 stock_db_'+now+'.json');
+        }).catch(()=>{
+            alert('复制失败，请手动复制全部文本:\n'+text);
+        });
+        return;
+    }
+    const blob = new Blob([text],{type:'application/json'});
+    const a = document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download = `stock_db_${now}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+//导入全部
+function importAll(evt){
+    const f = evt.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = e=>{
+        try{
+            const obj = JSON.parse(e.target.result);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+            alert("✅导入完成，刷新页面生效");
+            renderAllHistory();
+        }catch(err){
+            alert("❌导入失败，文件格式错误");
+        }
+    }
+    reader.readAsText(f);
+    evt.target.value='';
+}
+
+//页面加载初始化
+window.onload = function(){
+    document.getElementById('daily_date').valueAsDate = new Date();
+    renderAllHistory();
 }
 </script>
 </body>
