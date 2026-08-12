@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>股票投资工作流记录工具</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;padding:0;}
+body{background:#f5f7fa;padding:12px;font-size:15px;color:#222;max-width:720px;margin:0 auto;}
+h1{font-size:18px;margin:8px 0 12px;}
+h2{font-size:16px;margin:18px 0 8px;color:#1f4e96;border-left:4px solid #2b65d9;padding-left:8px;}
+.section{background:#fff;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #e5e7eb;}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:#fff;}
+input[type="text"],select{width:100%;padding:10px;font-size:15px;border:1px solid #d1d5db;border-radius:8px;margin:4px 0 10px 0;background:#fff;}
+.btns{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;}
+button{padding:10px 14px;border:none;border-radius:8px;background:#2b65d9;color:#fff;font-size:15px;flex:1;min-width:110px;}
+button.secondary{background:#6b7280;}
+button.warning{background:#dc2626;}
+.tip{background:#fff3cd;padding:10px;border-radius:8px;font-size:13px;margin:8px 0;line-height:1.5;color:#856404;}
+label{display:block;margin-top:8px;margin-bottom:4px;font-weight:500;}
+small{font-size:12px;color:#666;}
+</style>
+</head>
+<body>
+<h1>投资工作流记录工具（网页版）</h1>
+<div class="tip">⚠️仅本地记录工具，不构成投资建议。数据仅在本机，记得导出备份。</div>
+<div class="btns">
+<button onclick="clearAllForm()" class="warning">清空表单</button>
+<button onclick="exportData()">导出备份文件</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</div>
+
+<div class="section">
+<h2>一、盘前交易计划</h2>
+<label>日期</label>
+<input type="text" id="pre_date" placeholder="2026‑08‑12">
+<label>仓位上限(成)</label>
+<input type="text" id="pre_maxpos" placeholder="例如4">
+
+<h3 style="margin:12px 0 4px;font-size:15px;">🔹外围环境检测</h3>
+<label>美股收盘</label>
+<input id="pre_us" placeholder="涨跌概况">
+<label>富时A50夜间</label>
+<input id="pre_a50">
+<label>离岸人民币CNH</label>
+<input id="pre_cnh">
+<label>美债收益率</label>
+<input id="pre_bond">
+<label>外围定性</label>
+<select id="pre_outside">
+<option value="">请选择</option>
+<option value="偏暖">偏暖</option>
+<option value="中性">中性</option>
+<option value="偏冷">偏冷</option>
+<option value="极端风险">极端风险</option>
+</select>
+
+<h3 style="margin:12px 0 4px;font-size:15px;">🔹A股大盘环境</h3>
+<label>指数形态高低点</label>
+<input id="pre_idxshape">
+<label>成交额对比5日均量</label>
+<select id="pre_vol">
+<option value="">请选择</option>
+<option value="持续放量">持续放量</option>
+<option value="一般">一般</option>
+<option value="持续缩量">持续缩量</option>
+</select>
+<label>涨跌家数、炸板率</label>
+<input id="pre_mood">
+<label>北向资金</label>
+<select id="pre_north">
+<option value="">请选择</option>
+<option value="净流入">净流入</option>
+<option value="净流出">净流出</option>
+<option value="平衡震荡">平衡震荡</option>
+</select>
+<label>大盘环境定性</label>
+<select id="pre_market">
+<option value="">请选择</option>
+<option value="多头趋势">多头趋势</option>
+<option value="震荡市">震荡市</option>
+<option value="弱势">弱势</option>
+<option value="极端恐慌">极端恐慌</option>
+</select>
+
+<h3 style="margin:12px 0 4px;font-size:15px;">🔹操作约束</h3>
+<label>操作行为</label>
+<select id="pre_action">
+<option value="">请选择</option>
+<option value="可进攻追主线">可进攻追主线</option>
+<option value="只低吸不追高">只低吸不追高</option>
+<option value="少开新仓">少开新仓</option>
+<option value="观望不买入">观望不买入</option>
+</select>
+<label>选股倾向</label>
+<input id="pre_stockbias" placeholder="主线题材/业绩防御/回避高位题材">
+
+<h3 style="margin:12px 0 4px;font-size:15px;">公告 & 政策筛查</h3>
+<label>持仓自选公告检查</label>
+<textarea id="pre_notice"></textarea>
+<label>政策检查</label>
+<textarea id="pre_policy"></textarea>
+
+<label>持仓处理计划（止损逻辑+技术）</label>
+<textarea id="pre_holdplan" placeholder="个股｜支撑｜压力｜逻辑止损｜技术止损价｜止盈｜今日计划"></textarea>
+<label>买入计划（仅观察池标的）</label>
+<textarea id="pre_buyplan"></textarea>
+<label>今日整体策略</label>
+<select id="pre_strategy">
+<option value="">请选择</option>
+<option value="激进">激进</option>
+<option value="中性">中性</option>
+<option value="谨慎">谨慎</option>
+<option value="空仓观望">空仓观望</option>
+</select>
+</div>
+
+<div class="section">
+<h2>二、盘后复盘</h2>
+<label>复盘日期</label>
+<input id="post_date">
+<label>今日市场客观数据</label>
+<textarea id="post_marketdata"></textarea>
+<label>今日操作记录</label>
+<textarea id="post_operate"></textarea>
+<label>操作复盘</label>
+<textarea id="post_review"></textarea>
+<label>持仓逐只校验</label>
+<textarea id="post_holdcheck"></textarea>
+<label>资讯二次确认</label>
+<textarea id="post_newinfo"></textarea>
+<label>明日提醒</label>
+<textarea id="post_tomorrow"></textarea>
+</div>
+
+<div class="section">
+<h2>三、单笔交易日志</h2>
+<label>交易日期</label>
+<input id="trade_date">
+<label>标的</label>
+<input id="trade_code">
+<label>买卖价格</label>
+<input id="trade_price">
+<label>仓位占比</label>
+<input id="trade_pos">
+<label>买入核心逻辑</label>
+<textarea id="trade_logic"></textarea>
+<label>止损规划</label>
+<textarea id="trade_stoploss"></textarea>
+<label>最终盈亏</label>
+<input id="trade_pnl">
+<label>交易总结</label>
+<textarea id="trade_summary"></textarea>
+</div>
+
+<div class="section">
+<h2>四、周/月/季复盘</h2>
+<label>本周周期</label>
+<input id="week_range">
+<label>本周市场总结</label>
+<textarea id="week_market"></textarea>
+<label>账户情况</label>
+<textarea id="week_account"></textarea>
+<label>交易行为复盘</label>
+<textarea id="week_behavior"></textarea>
+<label>股票池维护</label>
+<textarea id="week_pool"></textarea>
+<label>本周政策公告回顾</label>
+<textarea id="week_notice"></textarea>
+<label>下周规划</label>
+<textarea id="week_next"></textarea>
+
+<label>本月月份</label>
+<input id="mon_range">
+<label>月度账户与复盘</label>
+<textarea id="mon_account"></textarea>
+<label>市场风格与适配度</label>
+<textarea id="mon_style"></textarea>
+<label>重复犯错、盈利模式</label>
+<textarea id="mon_mistake"></textarea>
+<label>风控检查</label>
+<textarea id="mon_risk"></textarea>
+<label>下月改进</label>
+<textarea id="mon_next"></textarea>
+
+<label>季度周期</label>
+<input id="q_range">
+<label>季度市场收益</label>
+<textarea id="q_market"></textarea>
+<label>体系评估</label>
+<textarea id="q_system"></textarea>
+<label>能力圈界定</label>
+<textarea id="q_circle"></textarea>
+<label>长期陋习</label>
+<textarea id="q_badhabit"></textarea>
+<label>下季度规划</label>
+<textarea id="q_next"></textarea>
+</div>
+
+<div class="section">
+<h2>风控底线备忘录</h2>
+<div class="tip">
+1.止损买入前设定，逻辑止损优先，以收盘价有效跌破为准；<br>
+2.短线7‑8%，中线10‑12%；总回撤15‑20%强制降仓；盈利上移止损；<br>
+3.原始公告看巨潮资讯；征求意见稿不等于正式政策；<br>
+4.小道消息短视频不作为决策；外围只做情绪参考。
+</div>
+</div>
+
+<script>
+function getAllFormData(){
+  const data={
+    pre_date:document.getElementById('pre_date').value,
+    pre_maxpos:document.getElementById('pre_maxpos').value,
+    pre_us:document.getElementById('pre_us').value,
+    pre_a50:document.getElementById('pre_a50').value,
+    pre_cnh:document.getElementById('pre_cnh').value,
+    pre_bond:document.getElementById('pre_bond').value,
+    pre_outside:document.getElementById('pre_outside').value,
+    pre_idxshape:document.getElementById('pre_idxshape').value,
+    pre_vol:document.getElementById('pre_vol').value,
+    pre_mood:document.getElementById('pre_mood').value,
+    pre_north:document.getElementById('pre_north').value,
+    pre_market:document.getElementById('pre_market').value,
+    pre_action:document.getElementById('pre_action').value,
+    pre_stockbias:document.getElementById('pre_stockbias').value,
+    pre_notice:document.getElementById('pre_notice').value,
+    pre_policy:document.getElementById('pre_policy').value,
+    pre_holdplan:document.getElementById('pre_holdplan').value,
+    pre_buyplan:document.getElementById('pre_buyplan').value,
+    pre_strategy:document.getElementById('pre_strategy').value,
+
+    post_date:document.getElementById('post_date').value,
+    post_marketdata:document.getElementById('post_marketdata').value,
+    post_operate:document.getElementById('post_operate').value,
+    post_review:document.getElementById('post_review').value,
+    post_holdcheck:document.getElementById('post_holdcheck').value,
+    post_newinfo:document.getElementById('post_newinfo').value,
+    post_tomorrow:document.getElementById('post_tomorrow').value,
+
+    trade_date:document.getElementById('trade_date').value,
+    trade_code:document.getElementById('trade_code').value,
+    trade_price:document.getElementById('trade_price').value,
+    trade_pos:document.getElementById('trade_pos').value,
+    trade_logic:document.getElementById('trade_logic').value,
+    trade_stoploss:document.getElementById('trade_stoploss').value,
+    trade_pnl:document.getElementById('trade_pnl').value,
+    trade_summary:document.getElementById('trade_summary').value,
+
+    week_range:document.getElementById('week_range').value,
+    week_market:document.getElementById('week_market').value,
+    week_account:document.getElementById('week_account').value,
+    week_behavior:document.getElementById('week_behavior').value,
+    week_pool:document.getElementById('week_pool').value,
+    week_notice:document.getElementById('week_notice').value,
+    week_next:document.getElementById('week_next').value,
+
+    mon_range:document.getElementById('mon_range').value,
+    mon_account:document.getElementById('mon_account').value,
+    mon_style:document.getElementById('mon_style').value,
+    mon_mistake:document.getElementById('mon_mistake').value,
+    mon_risk:document.getElementById('mon_risk').value,
+    mon_next:document.getElementById('mon_next').value,
+
+    q_range:document.getElementById('q_range').value,
+    q_market:document.getElementById('q_market').value,
+    q_system:document.getElementById('q_system').value,
+    q_circle:document.getElementById('q_circle').value,
+    q_badhabit:document.getElementById('q_badhabit').value,
+    q_next:document.getElementById('q_next').value
+  };
+  return data;
+}
+
+function fillFormData(d){
+  for(let k in d){
+    const el=document.getElementById(k);
+    if(el) el.value=d[k];
+  }
+}
+
+function clearAllForm(){
+  const inputs=document.querySelectorAll('input,textarea,select');
+  inputs.forEach(x=>x.value='');
+}
+
+function exportData(){
+  const data=getAllFormData();
+  const text=JSON.stringify(data,null,2);
+  const now=new Date().toISOString().slice(0,10);
+  //微信浏览器兼容方案：复制文本，提示用户保存
+  if(/MicroMessenger/i.test(navigator.userAgent)){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('✅内容已经复制到剪贴板！\n请把文本粘贴到备忘录/记事本，保存为 stock_record_'+now+'.json');
+    }).catch(()=>{
+      alert('复制失败，请长按复制下面全部文本保存：\n'+text);
+    })
+    return;
+  }
+  const blob=new Blob([text],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`stock_record_${now}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function importData(evt){
+  const file=evt.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const obj=JSON.parse(e.target.result);
+      fillFormData(obj);
+      alert("✅导入完成");
+    }catch(err){
+      alert("❌导入失败，文件格式错误");
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value='';
+}
+</script>
+</body>
+</html>
