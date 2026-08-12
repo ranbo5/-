@@ -3,42 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>投资工作流记录工具‑多记录版</title>
+<title>投资工作流记录工具‑单日期加载版</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;padding:0;}
-body{background:#f5f7fa;font-size:15px;color:#222;}
-.wrap{max-width:720px;margin:0 auto;padding:12px;}
-h1{font-size:18px;margin:8px 0 12px;}
-h2{font-size:16px;margin:18px 0 8px;color:#1f4e96;border-left:4px solid #2b65d9;padding-left:8px;}
-h3{font-size:15px;margin:12px 0 4px;}
-.section{background:#fff;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #e5e7eb;}
-textarea{width:100%;min-height:90px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:#fff;}
-input[type="text"],input[type="date"],select{width:100%;padding:10px;font-size:15px;border:1px solid #d1d5db;border-radius:8px;margin:4px 0 10px 0;background:#fff;}
-.btns{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;}
-button{padding:10px 14px;border:none;border-radius:8px;background:#2b65d9;color:#fff;font-size:14px;flex:1;min-width:100px;}
+body{background:#f5f7fa;font-size:17px;color:#222;}
+.wrap{max-width:760px;margin:0 auto;padding:14px;}
+h1{font-size:20px;margin:10px 0 14px;}
+h2{font-size:18px;margin:20px 0 10px;color:#1f4e96;border-left:5px solid #2b65d9;padding-left:10px;}
+h3{font-size:17px;margin:16px 0 8px;}
+.section{background:#fff;padding:16px;border-radius:12px;margin-bottom:16px;border:1px solid #e5e7eb;}
+textarea{width:100%;min-height:140px;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:17px;background:#fff;line-height:1.6;}
+input[type="text"],input[type="date"],select{width:100%;padding:12px;font-size:17px;border:1px solid #d1d5db;border-radius:10px;margin:6px 0 12px 0;background:#fff;}
+.btns{margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;}
+button{padding:12px 16px;border:none;border-radius:10px;background:#2b65d9;color:#fff;font-size:16px;flex:1;min-width:110px;}
 button.secondary{background:#6b7280;}
 button.warning{background:#dc2626;}
 button.success{background:#28a745;}
-.tip{background:#fff3cd;padding:10px;border-radius:8px;font-size:13px;margin:8px 0;line-height:1.5;color:#856404;}
-label{display:block;margin-top:8px;margin-bottom:4px;font-weight:500;}
-small{font-size:12px;color:#666;}
-.tab-bar{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
-.tab-bar button{flex:none;padding:8px 10px;}
+.tip{background:#fff3cd;padding:12px;border-radius:10px;font-size:15px;margin:10px 0;line-height:1.6;color:#856404;}
+label{display:block;margin-top:10px;margin-bottom:6px;font-weight:500;font-size:16px;}
+small{font-size:14px;color:#666;}
+.tab-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.tab-bar button{flex:none;padding:10px 12px;font-size:15px;}
 .panel{display:none;}
 .panel.active{display:block;}
-.history-list{max-height:220px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:8px;margin:8px 0;}
-.history-item{padding:6px 4px;border-bottom:1px solid #eee;cursor:pointer;}
+.history-list{max-height:240px;overflow-y:auto;border:1px solid #ddd;border-radius:10px;padding:10px;margin:10px 0;}
+.history-item{padding:8px 6px;border-bottom:1px solid #eee;cursor:pointer;font-size:16px;}
 .history-item:active{background:#eef2ff;}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>投资工作流记录工具（多记录存档版）</h1>
-<div class="tip">⚠️仅本地记录，不构成投资建议；数据保存在浏览器本地，定期导出全部备份！</div>
+<h1>投资工作流记录工具（单日期加载版）</h1>
+<div class="tip">⚠️仅本地记录，不构成投资建议；数据保存在浏览器本地localStorage；
+💾JSON备份用于恢复；📝Markdown复制剪贴板用于阅读；微信浏览器很难直接生成文件到手机文件夹。
+</div>
 <div class="btns">
 <button onclick="saveCurrent()">💾保存当前记录</button>
-<button onclick="exportAll()">📤导出全部备份</button>
-<button class="secondary" onclick="document.getElementById('importFile').click()">📥导入备份</button>
+<button onclick="exportAll()">📤导出全部JSON备份(恢复用)</button>
+<button class="success" onclick="exportMarkdown()">📝导出Markdown(复制剪贴板)</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">📥导入JSON备份</button>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
 <button class="warning" onclick="newBlankRecord()">🆕新建空白</button>
 </div>
@@ -53,10 +56,10 @@ small{font-size:12px;color:#666;}
 <!-- ========== 每日工作流面板 ========== -->
 <div id="dailyTab" class="panel active">
 <div class="section">
-<label>选择日期</label>
-<input type="date" id="daily_date">
+<label>选择日期（选日期自动加载该天记录）</label>
+<input type="date" id="daily_date" onchange="loadDailyByDate()">
 <div id="dailyHistoryBox">
-<div>历史每日记录（点击载入）：</div>
+<div>历史每日记录（点击日期自动加载）：</div>
 <div class="history-list" id="dailyHistoryList"></div>
 </div>
 
@@ -157,7 +160,7 @@ small{font-size:12px;color:#666;}
 <div id="weekTab" class="panel">
 <div class="section">
 <label>周标识（例如 2026‑W32）</label>
-<input id="week_id">
+<input id="week_id" onchange="loadWeekById()">
 <div>历史周记录（点击载入）：</div>
 <div class="history-list" id="weekHistoryList"></div>
 
@@ -182,7 +185,7 @@ small{font-size:12px;color:#666;}
 <div id="monthTab" class="panel">
 <div class="section">
 <label>月份标识（例如 2026‑08）</label>
-<input id="month_id">
+<input id="month_id" onchange="loadMonthById()">
 <div>历史月记录（点击载入）：</div>
 <div class="history-list" id="monthHistoryList"></div>
 
@@ -205,7 +208,7 @@ small{font-size:12px;color:#666;}
 <div id="quarterTab" class="panel">
 <div class="section">
 <label>季度标识（例如 2026‑Q3）</label>
-<input id="q_id">
+<input id="q_id" onchange="loadQuarterById()">
 <div>历史季度记录（点击载入）：</div>
 <div class="history-list" id="quarterHistoryList"></div>
 
@@ -236,10 +239,8 @@ small{font-size:12px;color:#666;}
 </div>
 
 <script>
-// 本地存储key
 const STORAGE_KEY = "stock_workflow_db";
 
-// 初始化数据库结构
 function getDB(){
     let raw = localStorage.getItem(STORAGE_KEY);
     if(!raw){
@@ -251,14 +252,12 @@ function saveDB(db){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-// 切换Tab
 function switchTab(tabId){
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     renderAllHistory();
 }
 
-// 清空当前表单
 function clearDailyForm(){
     document.getElementById('daily_date').value = '';
     document.getElementById('pre_us').value='';
@@ -317,7 +316,20 @@ function newBlankRecord(){
     clearDailyForm(); clearWeekForm(); clearMonthForm(); clearQuarterForm();
 }
 
-// 收集/填充 每日记录
+// 每日：日期变更自动加载记录
+function loadDailyByDate(){
+    const db = getDB();
+    const selDate = document.getElementById('daily_date').value;
+    if(!selDate) return;
+    const found = db.daily.find(x=>x.id === selDate);
+    if(found){
+        fillDaily(found);
+    }else{
+        clearDailyForm();
+        document.getElementById('daily_date').value = selDate;
+    }
+}
+
 function collectDaily(){
     return {
         id: document.getElementById('daily_date').value,
@@ -374,7 +386,13 @@ function fillDaily(d){
     document.getElementById('post_tomorrow').value=d.post_tomorrow||'';
 }
 
-// 收集周
+function loadWeekById(){
+    const db = getDB();
+    const wid = document.getElementById('week_id').value;
+    if(!wid) return;
+    const f = db.week.find(x=>x.id===wid);
+    if(f) fillWeek(f); else clearWeekForm(); document.getElementById('week_id').value=wid;
+}
 function collectWeek(){
     return {
         id:document.getElementById('week_id').value,
@@ -399,7 +417,13 @@ function fillWeek(d){
     document.getElementById('week_next').value=d.week_next||'';
 }
 
-//收集月
+function loadMonthById(){
+    const db=getDB();
+    const mid=document.getElementById('month_id').value;
+    if(!mid)return;
+    const f=db.month.find(x=>x.id===mid);
+    if(f) fillMonth(f); else clearMonthForm();document.getElementById('month_id').value=mid;
+}
 function collectMonth(){
     return {
         id:document.getElementById('month_id').value,
@@ -422,7 +446,13 @@ function fillMonth(d){
     document.getElementById('mon_next').value=d.mon_next||'';
 }
 
-//收集季度
+function loadQuarterById(){
+    const db=getDB();
+    const qid=document.getElementById('q_id').value;
+    if(!qid)return;
+    const f=db.quarter.find(x=>x.id===qid);
+    if(f) fillQuarter(f); else clearQuarterForm();document.getElementById('q_id').value=qid;
+}
 function collectQuarter(){
     return {
         id:document.getElementById('q_id').value,
@@ -445,14 +475,12 @@ function fillQuarter(d){
     document.getElementById('q_next').value=d.q_next||'';
 }
 
-//保存当前面板的记录
 function saveCurrent(){
     const db = getDB();
     const active = document.querySelector('.panel.active');
     if(active.id === 'dailyTab'){
         const rec = collectDaily();
         if(!rec.id){ alert('请先选择日期！'); return; }
-        //覆盖同id
         let idx = db.daily.findIndex(x=>x.id === rec.id);
         if(idx>=0) db.daily[idx]=rec;
         else db.daily.push(rec);
@@ -480,61 +508,56 @@ function saveCurrent(){
     renderAllHistory();
 }
 
-//渲染历史列表
 function renderAllHistory(){
     const db = getDB();
-    //每日
     const dl = document.getElementById('dailyHistoryList');
     dl.innerHTML = '';
     db.daily.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
         const div = document.createElement('div');
         div.className = 'history-item';
         div.textContent = r.id;
-        div.onclick=()=>{ clearDailyForm(); fillDaily(r); };
+        div.onclick=()=>{
+            document.getElementById('daily_date').value = r.id;
+            fillDaily(r);
+        };
         dl.appendChild(div);
     });
-    //周
     const wl = document.getElementById('weekHistoryList');
     wl.innerHTML='';
     db.week.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
         const div = document.createElement('div');
         div.className='history-item';
         div.textContent=r.id;
-        div.onclick=()=>{clearWeekForm();fillWeek(r);};
+        div.onclick=()=>{document.getElementById('week_id').value=r.id;fillWeek(r);};
         wl.appendChild(div);
     });
-    //月
     const ml = document.getElementById('monthHistoryList');
     ml.innerHTML='';
     db.month.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
         const div = document.createElement('div');
         div.className='history-item';
         div.textContent=r.id;
-        div.onclick=()=>{clearMonthForm();fillMonth(r);};
+        div.onclick=()=>{document.getElementById('month_id').value=r.id;fillMonth(r);};
         ml.appendChild(div);
     });
-    //季度
     const ql = document.getElementById('quarterHistoryList');
     ql.innerHTML='';
     db.quarter.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(r=>{
         const div = document.createElement('div');
         div.className='history-item';
         div.textContent=r.id;
-        div.onclick=()=>{clearQuarterForm();fillQuarter(r);};
+        div.onclick=()=>{document.getElementById('q_id').value=r.id;fillQuarter(r);};
         ql.appendChild(div);
     });
 }
 
-//导出全部
 function exportAll(){
     const db = getDB();
     const text = JSON.stringify(db,null,2);
     const now = new Date().toISOString().slice(0,10);
     if(/MicroMessenger/i.test(navigator.userAgent)){
         navigator.clipboard.writeText(text).then(()=>{
-            alert('✅全部数据库已复制剪贴板！粘贴到备忘录保存为备份文件 stock_db_'+now+'.json');
-        }).catch(()=>{
-            alert('复制失败，请手动复制全部文本:\n'+text);
+            alert('✅JSON数据库已复制剪贴板！请粘贴保存；用于工具恢复；另用【导出Markdown】阅读查看');
         });
         return;
     }
@@ -547,7 +570,88 @@ function exportAll(){
     a.remove();
 }
 
-//导入全部
+function exportMarkdown(){
+    const db = getDB();
+    let md="# 股票投资工作流全部记录\n> 导出时间："+new Date().toLocaleString()+"\n\n";
+
+    md+="## 📅 每日工作流记录\n\n";
+    db.daily.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(d=>{
+        md+="### "+d.date+"\n";
+        md+="- 美股收盘："+(d.pre_us||"")+"\n";
+        md+="- A50夜间："+(d.pre_a50||"")+"\n";
+        md+="- 离岸人民币："+(d.pre_cnh||"")+"\n";
+        md+="- 美债收益率："+(d.pre_bond||"")+"\n";
+        md+="- 外围定性："+(d.pre_outside||"")+"\n";
+        md+="- 指数形态："+(d.pre_idxshape||"")+"\n";
+        md+="- 量能状态："+(d.pre_vol||"")+"\n";
+        md+="- 市场情绪："+(d.pre_mood||"")+"\n";
+        md+="- 北向资金："+(d.pre_north||"")+"\n";
+        md+="- 大盘定性："+(d.pre_market||"")+"\n";
+        md+="- 操作行为："+(d.pre_action||"")+"\n";
+        md+="- 选股倾向："+(d.pre_stockbias||"")+"\n";
+        md+="\n**持仓计划**\n"+(d.pre_holdplan||"无")+"\n\n";
+        md+="**买入计划**\n"+(d.pre_buyplan||"无")+"\n\n";
+        md+="**今日策略**："+(d.pre_strategy||"")+"\n\n";
+        md+="**盘后复盘**\n";
+        md+="- 市场数据："+(d.post_marketdata||"")+"\n";
+        md+="- 操作记录："+(d.post_operate||"")+"\n";
+        md+="- 操作复盘："+(d.post_review||"")+"\n";
+        md+="- 持仓校验："+(d.post_holdcheck||"")+"\n";
+        md+="- 资讯确认："+(d.post_newinfo||"")+"\n";
+        md+="- 明日提醒："+(d.post_tomorrow||"")+"\n";
+        md+="---\n\n";
+    });
+
+    md+="## 📆 每周复盘记录\n\n";
+    db.week.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(w=>{
+        md+="### "+w.week_id+" ("+w.week_range+")\n";
+        md+="- 市场总结："+(w.week_market||"")+"\n";
+        md+="- 账户情况："+(w.week_account||"")+"\n";
+        md+="- 交易复盘："+(w.week_behavior||"")+"\n";
+        md+="- 股票池维护："+(w.week_pool||"")+"\n";
+        md+="- 政策回顾："+(w.week_notice||"")+"\n";
+        md+="- 下周规划："+(w.week_next||"")+"\n";
+        md+="---\n\n";
+    });
+
+    md+="## 🗓️ 月度复盘记录\n\n";
+    db.month.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(m=>{
+        md+="### "+m.month_id+" ("+m.mon_range+")\n";
+        md+="- 账户复盘："+(m.mon_account||"")+"\n";
+        md+="- 市场风格："+(m.mon_style||"")+"\n";
+        md+="- 错误与模式："+(m.mon_mistake||"")+"\n";
+        md+="- 风控检查："+(m.mon_risk||"")+"\n";
+        md+="- 下月改进："+(m.mon_next||"")+"\n";
+        md+="---\n\n";
+    });
+
+    md+="## 📈 季度复盘记录\n\n";
+    db.quarter.slice().sort((a,b)=>b.id.localeCompare(a.id)).forEach(q=>{
+        md+="### "+q.q_id+" ("+q.q_range+")\n";
+        md+="- 市场收益："+(q.q_market||"")+"\n";
+        md+="- 体系评估："+(q.q_system||"")+"\n";
+        md+="- 能力圈："+(q.q_circle||"")+"\n";
+        md+="- 长期陋习："+(q.q_badhabit||"")+"\n";
+        md+="- 下季度规划："+(q.q_next||"")+"\n";
+        md+="---\n\n";
+    });
+
+    const now = new Date().toISOString().slice(0,10);
+    if(/MicroMessenger/i.test(navigator.userAgent)){
+        navigator.clipboard.writeText(md).then(()=>{
+            alert("✅Markdown全部记录复制剪贴板！粘贴到Obsidian新建笔记即可阅读全部历史");
+        });
+        return;
+    }
+    const blob = new Blob([md],{type:'text/markdown'});
+    const a = document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download = `stock_all_record_${now}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
 function importAll(evt){
     const f = evt.target.files[0];
     if(!f) return;
@@ -559,14 +663,13 @@ function importAll(evt){
             alert("✅导入完成，刷新页面生效");
             renderAllHistory();
         }catch(err){
-            alert("❌导入失败，文件格式错误");
+            alert("❌导入失败，文件格式错误，只能导入JSON备份");
         }
     }
     reader.readAsText(f);
     evt.target.value='';
 }
 
-//页面加载初始化
 window.onload = function(){
     document.getElementById('daily_date').valueAsDate = new Date();
     renderAllHistory();
